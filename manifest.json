@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "community.touchpad-gestures",
+  "name": "Touchpad Gestures",
+  "version": "1.0.0",
+  "author": "Community",
+  "description": "Configurable 3-finger touchpad gestures for Hyprland.",
+  "kinds": ["service", "panel", "bar-widget"],
+  "entryPoints": {
+    "service": "Service.qml",
+    "panel": "Panel.qml",
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "Touchpad Gestures",
+    "description": "Open the touchpad gesture settings panel",
+    "category": "Input",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}
