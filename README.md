@@ -1,86 +1,40 @@
-# Omarchy Touchpad Gestures
+# Touchpad Gestures
 
-A Quattro/Quickshell plugin that provides a configurable interface for **3-finger touchpad gestures** on Omarchy. It configures Hyprland's native gesture engine — no custom recognizer, no libinput daemon.
+Configurable 3-finger touchpad gestures for Hyprland on Omarchy. Uses Hyprland's native `hl.gesture()` engine — no daemon, no custom recognizer.
 
-## Installation
+## Install
 
-```bash
-mkdir -p ~/.config/omarchy/plugins/community.touchpad-gestures
-cp /path/to/plugin/* ~/.config/omarchy/plugins/community.touchpad-gestures/
-omarchy-shell shell rescanPlugins
-omarchy plugin enable community.touchpad-gestures
+```sh
+omarchy plugin add https://github.com/shashikanth171/touchpad-gestures.git --enable
 ```
 
-## Enable / Disable
+## Usage
 
-```bash
-omarchy plugin enable community.touchpad-gestures
-omarchy plugin disable community.touchpad-gestures
-```
+Swipe with three fingers:
 
-Because the plugin ships a bar widget, enablement is its place in `bar.layout` in `~/.config/omarchy/shell.json` (the `enable`/`disable` commands manage this for you).
+| Gesture              | Default action                         |
+| -------------------- | -------------------------------------- |
+| Swipe up             | Previous workspace                     |
+| Swipe down           | Next workspace                         |
+| Swipe left           | Cycle previous window (Alt+Shift+Tab)  |
+| Swipe right          | Cycle next window (Alt+Tab)            |
 
-## Configuration
+Two-finger scrolling and pinching are unaffected.
 
-Press the **gear button** in the bar's right region, or:
+## Configure
 
-```bash
+Open the settings panel from the bar button, or:
+
+```sh
 omarchy-shell shell summon community.touchpad-gestures
 ```
 
-Configure each 3-finger directional gesture independently.
+Choose an action for each of the four directions. Settings are saved to `~/.config/omarchy/touchpad-gestures/settings.json` and applied to Hyprland immediately.
 
-## Defaults
+## Remove
 
-| Gesture              | Default action                              |
-| -------------------- | ------------------------------------------- |
-| 3-finger swipe up    | Previous workspace                          |
-| 3-finger swipe down  | Next workspace                              |
-| 3-finger swipe left  | Cycle previous window (like Alt+Shift+Tab)  |
-| 3-finger swipe right | Cycle next window (like Alt+Tab)            |
-
-Available actions: None, Previous/Next workspace, Focus left/right/up/down, Cycle next/previous window.
-
-## How It Works
-
-1. The panel persists changes to `~/.config/omarchy/touchpad-gestures/settings.json`.
-2. The service watches that file and generates `~/.config/hypr/touchpad-gestures.lua`.
-3. On first enable, it appends `require("hypr.touchpad-gestures")` to `~/.config/hypr/hyprland.lua`.
-4. Hyprland loads the fragment and registers native `hl.gesture()` bindings.
-5. Changing a gesture rewrites the fragment and reloads Hyprland.
-
-> Note: the settings file lives **outside** the plugin directory so writing it does
-> not trigger the shell's plugin-dir file watcher (which would reload and tear
-> down the panel mid-use).
-
-## 2-Finger Behavior
-
-Two-finger gestures are intentionally **not** handled by this plugin. Normal 2-finger scrolling and pinch continue to work normally.
-
-## Limitations
-
-- Only 3-finger directional gestures (up, down, left, right).
-- No corner, diagonal, or 4-finger gestures.
-- No 2-finger customization.
-
-## Files
-
-```
-~/.config/omarchy/plugins/community.touchpad-gestures/
-├── manifest.json
-├── Service.qml          # watches settings, writes Lua fragment, reloads Hyprland
-├── Panel.qml            # settings panel (summoned via IPC)
-├── GestureActions.qml   # action registry + Lua code generation
-└── BarWidget.qml        # bar gear button that toggles the panel
-
-~/.config/omarchy/touchpad-gestures/settings.json   # user settings (persisted)
-~/.config/hypr/touchpad-gestures.lua                # generated (do not edit)
-```
-
-## Uninstall
-
-```bash
+```sh
 omarchy plugin remove community.touchpad-gestures
 ```
 
-The generated Lua fragment and `require` line in `hyprland.lua` are left in place for manual cleanup.
+This also cleans up the generated `~/.config/hypr/touchpad-gestures.lua` fragment and the `require` line in `hyprland.lua`.

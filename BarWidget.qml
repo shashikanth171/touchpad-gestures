@@ -12,7 +12,7 @@ BarWidget {
     id: button
     anchors.fill: parent
     bar: root.bar
-    text: "\ueb52"
+    text: "\uDB83\uDEAC"
     fontFamily: "CaskaydiaMono Nerd Font"
     horizontalMargin: 7.5
     tooltipText: "Touchpad Gestures"

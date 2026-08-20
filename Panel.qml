@@ -8,27 +8,14 @@ import qs.Commons
 Item {
   id: root
 
-  readonly property string home: Quickshell.env("HOME")
-  readonly property string settingsFile: home + "/.config/omarchy/touchpad-gestures/settings.json"
-
-  readonly property var defaults: ({
-    enabled: true,
-    up: "workspace_prev",
-    down: "workspace_next",
-    left: "cycle_prev",
-    right: "cycle_next"
-  })
-
-  property var gestureSettings: ({})
-  property bool loaded: false
   property bool opened: false
 
+  SettingsStore { id: store }
   GestureActions { id: gestureActions }
 
   // ------------------------------------------------------------------ lifecycle
 
   function open(payloadJson) {
-    root.loadSettings();
     root.opened = true;
   }
 
@@ -36,78 +23,36 @@ Item {
     root.opened = false;
   }
 
-  function shQuote(s) {
-    return "'" + String(s).replace(/'/g, "'\\''") + "'";
-  }
-
-  function loadSettings() {
-    loadSettingsProc.running = true;
-  }
-
-  function mergeSettings(obj) {
-    var s = {};
-    s.enabled = (obj.enabled !== undefined) ? obj.enabled : root.defaults.enabled;
-    s.up = (obj.up !== undefined) ? obj.up : root.defaults.up;
-    s.down = (obj.down !== undefined) ? obj.down : root.defaults.down;
-    s.left = (obj.left !== undefined) ? obj.left : root.defaults.left;
-    s.right = (obj.right !== undefined) ? obj.right : root.defaults.right;
-    return s;
-  }
-
-  function saveSettings() {
-    var json = JSON.stringify(root.gestureSettings, null, 2);
-    var dir = root.settingsFile.replace(/\/[^\/]*$/, "");
-    saveProc.command = ["sh", "-c",
-      "mkdir -p " + root.shQuote(dir) + " && cat > " + root.shQuote(root.settingsFile) + " << 'OMARCHYEOF'\n" + json + "\nOMARCHYEOF"];
-    saveProc.running = true;
-  }
-
-  function updateSetting(key, value) {
-    var next = root.gestureSettings;
-    next[key] = value;
-    root.gestureSettings = next;
-    root.saveSettings();
-  }
-
-  function resetSettings() {
-    root.gestureSettings = {
-      enabled: root.defaults.enabled,
-      up: root.defaults.up,
-      down: root.defaults.down,
-      left: root.defaults.left,
-      right: root.defaults.right
-    };
-    root.saveSettings();
-  }
-
   function toggle() {
     root.opened ? root.close() : root.open("");
   }
 
   function getSettings() {
-    return JSON.stringify(root.gestureSettings);
+    return JSON.stringify(store.settings);
   }
 
   function setSetting(arg) {
-    var key = "";
-    var value = "";
     var s = String(arg || "");
     if (s.charAt(0) === "{") {
       try {
         var obj = JSON.parse(s);
-        for (var k in obj) { key = k; value = obj[k]; break; }
+        for (var k in obj) store.updateSetting(k, obj[k]);
+        return "ok";
       } catch (e) {
         return "invalid";
       }
-    } else if (s.indexOf("=") !== -1) {
+    }
+    var key = "";
+    var value = "";
+    if (s.indexOf("=") !== -1) {
       key = s.substring(0, s.indexOf("="));
       value = s.substring(s.indexOf("=") + 1);
     } else {
       key = s;
     }
     if (!key) return "invalid";
-    if (key === "enabled") root.updateSetting("enabled", value === "true" || value === "1" || value === true);
-    else root.updateSetting(key, value);
+    if (key === "enabled") store.updateSetting("enabled", value === "true" || value === "1" || value === true);
+    else store.updateSetting(key, value);
     return "ok";
   }
 
@@ -123,41 +68,9 @@ Item {
     function state(): string { return root.opened ? "open" : "closed" }
     function getSettings(): string { return root.getSettings() }
     function setSetting(key: string, value: string): string {
-      if (key === "enabled") root.updateSetting("enabled", value === "true" || value === "1")
-      else root.updateSetting(key, value)
+      if (key === "enabled") store.updateSetting("enabled", value === "true" || value === "1")
+      else store.updateSetting(key, value)
       return "ok"
-    }
-  }
-
-  Process {
-    id: loadSettingsProc
-    command: ["cat", root.settingsFile]
-    stdout: StdioCollector {
-      waitForEnd: true
-      onStreamFinished: {
-        try {
-          var obj = JSON.parse(String(text || ""));
-          root.gestureSettings = root.mergeSettings(obj);
-        } catch (e) {
-          root.gestureSettings = root.defaults;
-        }
-        root.loaded = true;
-      }
-    }
-    onExited: function(exitCode) {
-      if (exitCode !== 0) {
-        root.gestureSettings = root.defaults;
-        root.loaded = true;
-      }
-    }
-  }
-
-  Process {
-    id: saveProc
-    onExited: function(exitCode) {
-      if (exitCode !== 0) {
-        console.warn("TouchpadGestures: failed to save settings");
-      }
     }
   }
 
@@ -221,8 +134,8 @@ Item {
           Toggle {
             width: parent.width
             label: "Enable 3-Finger Gestures"
-            checked: root.gestureSettings.enabled === true
-            onClicked: root.updateSetting("enabled", !(root.gestureSettings.enabled === true))
+            checked: store.settings.enabled === true
+            onClicked: store.updateSetting("enabled", !(store.settings.enabled === true))
           }
 
           Text {
@@ -230,22 +143,22 @@ Item {
             font.pixelSize: Style.font.body
             font.bold: true
             color: Color.foreground
-            visible: root.gestureSettings.enabled !== false
+            visible: store.settings.enabled !== false
           }
 
           Column {
             width: parent.width
             spacing: Style.spacing.rowGap
-            visible: root.gestureSettings.enabled !== false
+            visible: store.settings.enabled !== false
 
             Dropdown {
               id: upCombo
               width: parent.width
               label: "Swipe Up"
               options: gestureActions.actions.map(function(a) { return { value: a.actionId, label: a.label }; })
-              value: root.loaded ? root.gestureSettings.up : ""
+              value: store.loaded ? store.settings.up : ""
               onChanged: function(v) {
-                if (root.loaded) root.updateSetting("up", v);
+                if (store.loaded) store.updateSetting("up", v);
               }
             }
 
@@ -254,9 +167,9 @@ Item {
               width: parent.width
               label: "Swipe Down"
               options: gestureActions.actions.map(function(a) { return { value: a.actionId, label: a.label }; })
-              value: root.loaded ? root.gestureSettings.down : ""
+              value: store.loaded ? store.settings.down : ""
               onChanged: function(v) {
-                if (root.loaded) root.updateSetting("down", v);
+                if (store.loaded) store.updateSetting("down", v);
               }
             }
 
@@ -265,9 +178,9 @@ Item {
               width: parent.width
               label: "Swipe Left"
               options: gestureActions.actions.map(function(a) { return { value: a.actionId, label: a.label }; })
-              value: root.loaded ? root.gestureSettings.left : ""
+              value: store.loaded ? store.settings.left : ""
               onChanged: function(v) {
-                if (root.loaded) root.updateSetting("left", v);
+                if (store.loaded) store.updateSetting("left", v);
               }
             }
 
@@ -276,9 +189,9 @@ Item {
               width: parent.width
               label: "Swipe Right"
               options: gestureActions.actions.map(function(a) { return { value: a.actionId, label: a.label }; })
-              value: root.loaded ? root.gestureSettings.right : ""
+              value: store.loaded ? store.settings.right : ""
               onChanged: function(v) {
-                if (root.loaded) root.updateSetting("right", v);
+                if (store.loaded) store.updateSetting("right", v);
               }
             }
           }
@@ -289,7 +202,7 @@ Item {
             font.pixelSize: Style.font.caption
             wrapMode: Text.WordWrap
             width: parent.width
-            visible: root.gestureSettings.enabled !== false
+            visible: store.settings.enabled !== false
           }
 
           Row {
@@ -299,7 +212,7 @@ Item {
             Button {
               text: "Reset to Defaults"
               bordered: true
-              onClicked: root.resetSettings()
+              onClicked: store.resetSettings()
             }
 
             Button {

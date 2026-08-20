@@ -13,64 +13,71 @@ QtObject {
       actionId: "workspace_prev",
       label: "Previous workspace",
       generate: function(direction) {
-        return "hl.gesture({ fingers = 3, direction = \"" + direction + "\", action = function() hl.dispatch(hl.dsp.focus({ workspace = \"e-1\" })) end })";
+        return "hl.dispatch(hl.dsp.focus({ workspace = \"e-1\" }))";
       }
     },
     {
       actionId: "workspace_next",
       label: "Next workspace",
       generate: function(direction) {
-        return "hl.gesture({ fingers = 3, direction = \"" + direction + "\", action = function() hl.dispatch(hl.dsp.focus({ workspace = \"e+1\" })) end })";
+        return "hl.dispatch(hl.dsp.focus({ workspace = \"e+1\" }))";
       }
     },
     {
       actionId: "focus_left",
       label: "Focus left",
       generate: function(direction) {
-        return "hl.gesture({ fingers = 3, direction = \"" + direction + "\", action = function() hl.dispatch(hl.dsp.focus({ direction = \"l\" })) end })";
+        return "hl.dispatch(hl.dsp.focus({ direction = \"l\" }))";
       }
     },
     {
       actionId: "focus_right",
       label: "Focus right",
       generate: function(direction) {
-        return "hl.gesture({ fingers = 3, direction = \"" + direction + "\", action = function() hl.dispatch(hl.dsp.focus({ direction = \"r\" })) end })";
+        return "hl.dispatch(hl.dsp.focus({ direction = \"r\" }))";
       }
     },
     {
       actionId: "focus_up",
       label: "Focus up",
       generate: function(direction) {
-        return "hl.gesture({ fingers = 3, direction = \"" + direction + "\", action = function() hl.dispatch(hl.dsp.focus({ direction = \"u\" })) end })";
+        return "hl.dispatch(hl.dsp.focus({ direction = \"u\" }))";
       }
     },
     {
       actionId: "focus_down",
       label: "Focus down",
       generate: function(direction) {
-        return "hl.gesture({ fingers = 3, direction = \"" + direction + "\", action = function() hl.dispatch(hl.dsp.focus({ direction = \"d\" })) end })";
+        return "hl.dispatch(hl.dsp.focus({ direction = \"d\" }))";
       }
     },
     {
       actionId: "cycle_next",
       label: "Cycle next window",
       generate: function(direction) {
-        return "hl.gesture({ fingers = 3, direction = \"" + direction + "\", action = function() hl.dispatch(hl.dsp.window.cycle_next()) end })";
+        return "hl.dispatch(hl.dsp.window.cycle_next())";
       }
     },
     {
       actionId: "cycle_prev",
       label: "Cycle previous window",
       generate: function(direction) {
-        return "hl.gesture({ fingers = 3, direction = \"" + direction + "\", action = function() hl.dispatch(hl.dsp.window.cycle_next({ next = false })) end })";
+        return "hl.dispatch(hl.dsp.window.cycle_next({ next = false }))";
       }
     }
   ]
+
+  // Every generated gesture must wrap the dispatcher in hl.dispatch() inside a
+  // function (Hyprland 0.56 rule: gesture action must be a function).
+  function wrapGesture(direction, body) {
+    return "hl.gesture({ fingers = 3, direction = \"" + direction + "\", action = function() " + body + " end })";
+  }
 
   function findAction(actionId) {
     for (var i = 0; i < root.actions.length; i++) {
       if (root.actions[i].actionId === actionId) return root.actions[i];
     }
+    console.warn("TouchpadGestures: unknown action \"" + actionId + "\"; falling back to None");
     return root.actions[0];
   }
 
@@ -90,9 +97,9 @@ QtObject {
       var dir = dirs[d];
       var actionKey = config[dir] || "none";
       var action = root.findAction(actionKey);
-      var code = action.generate(dir);
-      if (code && code.length > 0) {
-        lines.push(code);
+      var body = action.generate(dir);
+      if (body && body.length > 0) {
+        lines.push(root.wrapGesture(dir, body));
       }
     }
 
