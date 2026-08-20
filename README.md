@@ -26,7 +26,7 @@ Two-finger scrolling and pinching are unaffected.
 Open the settings panel from the bar button, or:
 
 ```sh
-omarchy-shell shell summon community.touchpad-gestures
+omarchy-shell shell summon io.github.shashikanth171.touchpad-gestures
 ```
 
 Choose an action for each of the four directions. Settings are saved to `~/.config/omarchy/touchpad-gestures/settings.json` and applied to Hyprland immediately.
@@ -34,7 +34,7 @@ Choose an action for each of the four directions. Settings are saved to `~/.conf
 ## Remove
 
 ```sh
-omarchy plugin remove community.touchpad-gestures
+omarchy plugin remove io.github.shashikanth171.touchpad-gestures
 ```
 
 This also cleans up the generated `~/.config/hypr/touchpad-gestures.lua` fragment and the `require` line in `hyprland.lua`.

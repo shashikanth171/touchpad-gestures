@@ -22,9 +22,9 @@ Item {
 
   function ensureHyprlandInclude() {
     var content = hyprView.text();
-    if (content.indexOf("community.touchpad-gestures") === -1) {
+    if (content.indexOf("io.github.shashikanth171.touchpad-gestures") === -1) {
       if (content.length > 0 && content.charAt(content.length - 1) !== "\n") content += "\n";
-      hyprView.setText(content + "-- community.touchpad-gestures\nrequire(\"hypr.touchpad-gestures\")\n");
+      hyprView.setText(content + "-- io.github.shashikanth171.touchpad-gestures\nrequire(\"hypr.touchpad-gestures\")\n");
     }
     root.reloadHyprland();
   }

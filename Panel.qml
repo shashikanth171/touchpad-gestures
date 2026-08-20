@@ -57,7 +57,7 @@ Item {
   }
 
   IpcHandler {
-    target: "community.touchpad-gestures"
+    target: "io.github.shashikanth171.touchpad-gestures"
 
     function open(payloadJson: string): string {
       root.open(payloadJson)

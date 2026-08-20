@@ -3,7 +3,7 @@ import qs.Ui
 
 BarWidget {
   id: root
-  moduleName: "community.touchpad-gestures"
+  moduleName: "io.github.shashikanth171.touchpad-gestures"
 
   implicitWidth: button.implicitWidth
   implicitHeight: button.implicitHeight
@@ -18,7 +18,7 @@ BarWidget {
     tooltipText: "Touchpad Gestures"
     onPressed: function(button) {
       if (!root.bar) return
-      root.bar.run("omarchy-shell shell toggle community.touchpad-gestures")
+      root.bar.run("omarchy-shell shell toggle io.github.shashikanth171.touchpad-gestures")
     }
   }
 }
