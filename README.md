@@ -2,6 +2,8 @@
 
 Configurable 3-finger touchpad gestures for Hyprland on Omarchy. Uses Hyprland's native `hl.gesture()` engine — no daemon, no custom recognizer.
 
+[![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL_3.0-blue.svg)](https://www.gnu.org/licenses/agpl-3.0)
+
 ![Preview](preview.png)
 
 ## Install
