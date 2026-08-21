@@ -41,4 +41,6 @@ Choose an action for each of the four directions. Settings are saved to `~/.conf
 omarchy plugin remove io.github.shashikanth171.touchpad-gestures
 ```
 
-This also cleans up the generated `~/.config/hypr/touchpad-gestures.lua` fragment and the `require` line in `hyprland.lua`.
+The plugin keeps its Hyprland footprint in sync with its enablement: it watches `~/.config/omarchy/shell.json`, so `omarchy plugin disable`, `omarchy plugin remove`, or turning the gestures toggle off all immediately delete the generated `~/.config/hypr/touchpad-gestures.lua` fragment, strip the marker comment and `require("hypr.touchpad-gestures")` line from `hyprland.lua`, and reload Hyprland. Re-enabling regenerates everything.
+
+Your settings (`~/.config/omarchy/touchpad-gestures/settings.json`) are kept, so reinstalling restores your chosen actions.
